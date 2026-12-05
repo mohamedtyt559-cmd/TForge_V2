@@ -1,0 +1,155 @@
+name: Sync T Forge Catalog
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch Bedrock and Java items
+        run: |
+          node -e '
+          const fs = require("fs");
+          const CF_KEY = "$2a$10$xhl4Cnf6G6fIFf/NrdT/Gua6eE5ASgDPP06H6Z5veXCms3njKnebq";
+          const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+          function readJson(file) {
+            try {
+              if (!fs.existsSync(file)) return [];
+              const d = JSON.parse(fs.readFileSync(file, "utf8"));
+              return Array.isArray(d) ? d : [];
+            } catch { return []; }
+          }
+
+          function merge(oldArr, newArr) {
+            const map = new Map();
+            for (const item of oldArr) map.set(item.id, item);
+            for (const item of newArr) {
+              const prev = map.get(item.id) || {};
+              map.set(item.id, { ...prev, ...item });
+            }
+            return Array.from(map.values());
+          }
+
+          async function getCfFileDownloadUrl(modId, fileId) {
+            if (!modId || !fileId) return "";
+            try {
+              const dlRes = await fetch(`https://api.curseforge.com/v1/mods/${modId}/files/${fileId}/download-url`, {
+                headers: { "Accept": "application/json", "x-api-key": CF_KEY }
+              });
+              if (dlRes.ok) {
+                const dlJson = await dlRes.json();
+                if (dlJson && typeof dlJson.data === "string" && dlJson.data.startsWith("http")) {
+                  return dlJson.data;
+                }
+              }
+            } catch {}
+
+            try {
+              const fRes = await fetch(`https://api.curseforge.com/v1/mods/${modId}/files/${fileId}`, {
+                headers: { "Accept": "application/json", "x-api-key": CF_KEY }
+              });
+              if (fRes.ok) {
+                const fJson = await fRes.json();
+                const d = fJson && fJson.data;
+                if (d && typeof d.downloadUrl === "string" && d.downloadUrl.startsWith("http")) {
+                  return d.downloadUrl;
+                }
+              }
+            } catch {}
+
+            return "";
+          }
+
+          async function fetchBedrock() {
+            const out = [];
+            for (let page = 0; page < 3; page++) {
+              const index = page * 50;
+              const url = `https://api.curseforge.com/v1/mods/search?gameId=78022&index=${index}&pageSize=50&sortField=2&sortOrder=desc`;
+              const res = await fetch(url, {
+                headers: { "Accept": "application/json", "x-api-key": CF_KEY }
+              });
+              if (!res.ok) break;
+              const data = await res.json();
+              const arr = Array.isArray(data.data) ? data.data : [];
+              if (!arr.length) break;
+
+              for (const m of arr) {
+                const latestFile = Array.isArray(m.latestFiles) && m.latestFiles.length ? m.latestFiles[0] : null;
+                const fileId = m.mainFileId || (latestFile && latestFile.id) || null;
+                const fallbackPage = (m.links && m.links.websiteUrl) || "https://www.curseforge.com/minecraft-bedrock";
+                const directFileUrl = await getCfFileDownloadUrl(m.id, fileId);
+                const fileName = (latestFile && latestFile.fileName) || "";
+                const fileSize = (latestFile && latestFile.fileLength) || 0;
+
+                out.push({
+                  id: "cf_b_" + m.id,
+                  title: m.name,
+                  tag: "Bedrock Addon",
+                  desc: m.summary || "إضافة ماين كرافت بيدروك.",
+                  source: "T FORGE",
+                  url: directFileUrl || fallbackPage,
+                  fileName,
+                  fileSize,
+                  icon: (m.logo && m.logo.thumbnailUrl) || ""
+                });
+                await sleep(250);
+              }
+              await sleep(800);
+            }
+            return out;
+          }
+
+          async function fetchJava() {
+            const out = [];
+            for (let page = 0; page < 2; page++) {
+              const offset = page * 100;
+              const url = `https://api.modrinth.com/v2/search?query=&facets=%5B%5B%22project_type%3Amod%22%5D%5D&limit=100&offset=${offset}`;
+              const res = await fetch(url);
+              if (!res.ok) break;
+              const data = await res.json();
+              const hits = Array.isArray(data.hits) ? data.hits : [];
+              if (!hits.length) break;
+              for (const h of hits) {
+                out.push({
+                  id: "mr_j_" + (h.project_id || h.slug),
+                  title: h.title,
+                  tag: "Java Mod",
+                  desc: h.description || "مود ماين كرافت جافا.",
+                  source: "T FORGE",
+                  url: "https://modrinth.com/mod/" + h.slug,
+                  fileName: "",
+                  fileSize: 0,
+                  icon: h.icon_url || ""
+                });
+              }
+              await sleep(1000);
+            }
+            return out;
+          }
+
+          (async () => {
+            const b = await fetchBedrock();
+            if (b.length) fs.writeFileSync("bedrock.json", JSON.stringify(merge(readJson("bedrock.json"), b), null, 2));
+            const j = await fetchJava();
+            if (j.length) fs.writeFileSync("java.json", JSON.stringify(merge(readJson("java.json"), j), null, 2));
+          })();
+          '
+      - name: Save files to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --staged --quiet || git commit -m "chore: sync bedrock and java catalog"
+          git push
+          
