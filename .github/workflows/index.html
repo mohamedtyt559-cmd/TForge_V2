@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T FORGE | مكتبة مودات وإضافات ماين كرافت</title>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090b10;
+      --card: #121622;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ff2a5f;
+      --glow: rgba(255, 42, 95, 0.32);
+    }
+    body.java {
+      --accent: #10b981;
+      --glow: rgba(16, 185, 129, 0.32);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: radial-gradient(circle at 20% 10%, var(--glow), transparent 40%);
+    }
+    .switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #06080c;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 15px;
+      border: none;
+      background: #0d111a;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom-color: var(--accent);
+    }
+    header { max-width: 1100px; margin: 0 auto; padding: 24px 20px 12px; text-align: center; }
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+    .bar {
+      max-width: 1100px;
+      width: 100%;
+      margin: 14px auto 18px;
+      padding: 0 20px;
+      display: flex;
+      gap: 10px;
+    }
+    .search {
+      flex: 1;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+    .meta {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto 14px;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .grid {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .top { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+    .icon { width: 52px; height: 52px; border-radius: 11px; object-fit: cover; background: #1e293b; flex-shrink: 0; }
+    .title { font-weight: 700; font-size: 1.04rem; color: #fff; }
+    .tag { font-size: 0.75rem; color: var(--accent); margin-top: 3px; display: block; font-weight: 700; }
+    .desc {
+      color: var(--muted);
+      font-size: 0.87rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .dl {
+      padding: 8px 16px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .msg { grid-column: 1 / -1; text-align: center; padding: 45px 15px; color: var(--muted); }
+
+    .dl-view {
+      max-width: 720px;
+      width: 100%;
+      margin: 26px auto 45px;
+      padding: 0 20px;
+    }
+    .dl-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    .dl-top-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .dl-header {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .dl-icon {
+      width: 74px;
+      height: 74px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: #1e293b;
+      flex-shrink: 0;
+    }
+    .dl-title { font-size: 1.32rem; font-weight: 900; color: #fff; }
+    .dl-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .dl-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+    .dl-specs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .spec-card {
+      background: #0d111a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .spec-label { font-size: 0.76rem; color: var(--muted); display: block; }
+    .spec-val { font-size: 0.92rem; font-weight: 700; color: #fff; margin-top: 2px; word-break: break-word; }
+    .dl-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dl-start {
+      flex: 1;
+      min-width: 200px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .dl-back {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0d111a;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dl-status {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .hidden { display: none; }
+
+    .forge-footer {
+      margin-top: auto;
+      padding: 24px 20px 28px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      background: rgba(6, 8, 12, 0.75);
+    }
+    .calligraphy-sign {
+      font-family: 'Aref Ruqaa', 'Cairo', serif;
+      font-size: 1.55rem;
+      color: #fff;
+      text-shadow: 0 0 18px var(--glow);
+      letter-spacing: 0.4px;
+    }
+    .calligraphy-ornament {
+      color: var(--accent);
+      font-weight: 900;
+      margin: 0 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="switcher">
+    <button id="tab-bedrock" class="tab-btn active" onclick="setMode('bedrock')">📱 بيدروك (Bedrock)</button>
+    <button id="tab-java" class="tab-btn" onclick="setMode('java')">💻 جافا (Java)</button>
+  </div>
+
+  <div id="catalog-view">
+    <header>
+      <div class="logo">T FORGE</div>
+      <p class="sub" id="sub">إضافات وباكات ماين كرافت بيدروك</p>
+    </header>
+
+    <div class="bar">
+      <input id="q" class="search" type="text" placeholder="ابحث بالاسم..." oninput="draw()">
+    </div>
+
+    <div class="meta">
+      <span id="mode-label">قسم بيدروك</span>
+      <span id="count-label">0 عنصر</span>
+    </div>
+
+    <main id="grid" class="grid">
+      <div class="msg">جاري التحميل...</div>
+    </main>
+  </div>
+
+  <section id="download-view" class="dl-view hidden">
+    <div id="dl-content" class="dl-box"></div>
+  </section>
+
+  <footer class="forge-footer">
+    <div class="calligraphy-sign">
+      <span class="calligraphy-ornament">✦</span>
+      بارد بيه تانجراك يا معدو
+      <span class="calligraphy-ornament">✦</span>
+    </div>
+  </footer>
+
+  <script>
+    const FALLBACK = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%231e293b'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23f8fafc' font-size='22' font-family='sans-serif'>TF</text></svg>";
+    const WORKER_DOWNLOAD_BASE = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/download";
+    let mode = "bedrock";
+    let list = [];
+    let activeItemId = null;
+
+    function setMode(next, keepDownload = false) {
+      mode = next;
+      document.body.classList.toggle("java", mode === "java");
+      document.getElementById("tab-bedrock").classList.toggle("active", mode === "bedrock");
+      document.getElementById("tab-java").classList.toggle("active", mode === "java");
+      document.getElementById("sub").textContent = mode === "java"
+        ? "مودات ماين كرافت جافا"
+        : "إضافات وباكات ماين كرافت بيدروك";
+      document.getElementById("mode-label").textContent = mode === "java" ? "قسم جافا" : "قسم بيدروك";
+      if (!keepDownload) closeDownload(false);
+      loadData();
+    }
+
+    async function loadData() {
+      document.getElementById("grid").innerHTML = '<div class="msg">⏳ جاري تحميل القائمة...</div>';
+      try {
+        const res = await fetch(`./${mode}.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error();
+        const json = await res.json();
+        list = Array.isArray(json) ? json : [];
+      } catch {
+        list = [];
+      }
+      draw();
+      if (activeItemId) renderDownloadScreen(activeItemId);
+    }
+
+    function draw() {
+      const term = document.getElementById("q").value.trim().toLowerCase();
+      const filtered = list.filter(x =>
+        !term ||
+        (x.title && x.title.toLowerCase().includes(term)) ||
+        (x.desc && x.desc.toLowerCase().includes(term))
+      );
+      document.getElementById("count-label").textContent = `${filtered.length} عنصر`;
+      const grid = document.getElementById("grid");
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="msg">لسه مفيش بيانات في الملف. شغّل مهمة السحب التلقائي من تبويب الإجراءات في المستودع.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(x => `
+        <div class="card">
+          <div>
+            <div class="top">
+              <img class="icon" src="${x.icon || FALLBACK}" alt="" onerror="this.onerror=null;this.src='${FALLBACK}'">
+              <div>
+                <div class="title">${esc(x.title || "")}</div>
+                <span class="tag">${esc(mode === "java" ? "T FORGE • JAVA" : "T FORGE • BEDROCK")}</span>
+              </div>
+            </div>
+            <p class="desc">${esc(x.desc || "")}</p>
+          </div>
+          <div class="foot">
+            <span>T FORGE</span>
+            <button class="dl" type="button" onclick="openDownload('${esc(x.id || "")}')">تحميل</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openDownload(id) {
+      activeItemId = id;
+      const url = new URL(window.location.href);
+      url.searchParams.set("edition", mode);
+      url.searchParams.set("item", id);
+      window.history.pushState({}, "", url);
+      renderDownloadScreen(id);
+    }
+
+    function closeDownload(updateUrl = true) {
+      activeItemId = null;
+      document.getElementById("download-view").classList.add("hidden");
+      document.getElementById("catalog-view").classList.remove("hidden");
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("item");
+        window.history.pushState({}, "", url);
+      }
+    }
+
+    function formatSize(bytes) {
+      const n = Number(bytes) || 0;
+      if (!n) return "متاح عبر T FORGE";
+      if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+      return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function renderDownloadScreen(id) {
+      const item = list.find(x => String(x.id) === String(id));
+      const dlView = document.getElementById("download-view");
+      const content = document.getElementById("dl-content");
+      document.getElementById("catalog-view").classList.add("hidden");
+      dlView.classList.remove("hidden");
+
+      if (!item) {
+        content.innerHTML = `
+          <div class="dl-title">جاري تجهيز صفحة التحميل...</div>
+          <p class="dl-desc">يتم الآن تحضير بيانات العنصر داخل T FORGE.</p>
+          <button class="dl-back" type="button" onclick="closeDownload()">العودة إلى المكتبة</button>
+        `;
+        return;
+      }
+
+      const safeTarget = esc(item.url || "#");
+      const safeName = esc(item.fileName || `${item.title || "tforge-item"}.zip`);
+      const fileLabel = item.fileName ? esc(item.fileName) : (mode === "java" ? "حزمة مود جافا" : "حزمة إضافة بيدروك");
+      const sizeLabel = esc(formatSize(item.fileSize));
+
+      content.innerHTML = `
+        <span class="dl-top-tag">⚡ واجهة تحميل T FORGE المخصصة</span>
+        <div class="dl-header">
+          <img class="dl-icon" src="${item.icon || FALLBACK}" alt="" onerror="this.onerror=null;this.src='${FALLBACK}'">
+          <div>
+            <div class="dl-title">${esc(item.title || "")}</div>
+            <span class="dl-badge">T FORGE • ${mode === "java" ? "إصدار جافا" : "إصدار بيدروك"}</span>
+          </div>
+        </div>
+        <p class="dl-desc">${esc(item.desc || "")}</p>
+        <div class="dl-specs">
+          <div class="spec-card">
+            <span class="spec-label">النظام</span>
+            <span class="spec-val">${mode === "java" ? "Minecraft Java" : "Minecraft Bedrock"}</span>
+          </div>
+          <div class="spec-card">
+            <span class="spec-label">اسم الحزمة</span>
+            <span class="spec-val">${fileLabel}</span>
+          </div>
+          <div class="spec-card">
+            <span class="spec-label">الحجم</span>
+            <span class="spec-val">${sizeLabel}</span>
+          </div>
+        </div>
+        <div class="dl-actions">
+          <button class="dl-start" type="button" onclick="triggerDownload('${safeTarget}', '${safeName}')">⚡ بدء التحميل الآن</button>
+          <button class="dl-back" type="button" onclick="closeDownload()">← رجوع للمكتبة</button>
+        </div>
+        <div id="dl-status" class="dl-status">واجهة T FORGE جاهزة لبدء التحميل.</div>
+      `;
+    }
+
+    function triggerDownload(targetUrl, fileName = "tforge-file") {
+      const status = document.getElementById("dl-status");
+      if (status) status.textContent = "⏳ جاري تجهيز الملف من خادم T FORGE...";
+
+      const hasWorker = WORKER_DOWNLOAD_BASE && !WORKER_DOWNLOAD_BASE.includes("YOUR-WORKER-SUBDOMAIN");
+      const finalUrl = hasWorker
+        ? `${WORKER_DOWNLOAD_BASE}?url=${encodeURIComponent(targetUrl)}&name=${encodeURIComponent(fileName)}`
+        : targetUrl;
+
+      setTimeout(() => {
+        if (status) status.textContent = "✅ تم إرسال طلب التحميل.";
+        window.open(finalUrl, "_blank", "noopener");
+      }, 500);
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    (function initFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const qEdition = params.get("edition");
+      const qItem = params.get("item");
+      if (qItem) activeItemId = qItem;
+      if (qEdition === "java" || qEdition === "bedrock") {
+        setMode(qEdition, Boolean(qItem));
+      } else {
+        loadData();
+      }
+    })();
+  </script>
+</body>
+</html>
