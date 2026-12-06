@@ -55,7 +55,7 @@
     }
 
     .brand h1 {
-      font-size: 1.6rem;
+      font-size: 1.65rem;
       letter-spacing: 0.5px;
       color: var(--accent);
     }
@@ -237,9 +237,11 @@
       border-radius: 14px;
     }
 
-    .error {
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.4);
+    .notice {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 14px;
+      text-align: center;
     }
   </style>
 </head>
@@ -270,12 +272,32 @@
     <main id="modsContainer" class="grid">
       <div class="status">جاري تحميل قائمة المودات...</div>
     </main>
+
+    <p id="sourceNotice" class="notice"></p>
   </div>
 
   <script>
-    // غيّر هذا الرابط لرابط البروكسي الخاص بك (مثلاً على Vercel: https://tforge-v2.vercel.app/api/download)
-    const WORKER_DOWNLOAD_BASE = "https://tforge-v2.vercel.app/api/download";
+    const WORKER_DOWNLOAD_BASE = "https://tforgev2.vercel.app/api/download";
     const CATALOG_URL = "./mods.json";
+
+    const FALLBACK_MODS = [
+      {
+        title: "Better PvP & HUD Addon",
+        description: "إضافة لتحسين واجهة اللعب وعرض المعلومات أثناء البقاء والـ PvP.",
+        version: "1.26.x",
+        edition: "BEDROCK",
+        fileName: "better-pvp-hud.mcpack",
+        downloadUrl: "https://example.com/better-pvp-hud.mcpack"
+      },
+      {
+        title: "Dynamic Lighting Pack",
+        description: "إضاءة ديناميكية للشعلات والأدوات المضيئة في اليد.",
+        version: "1.21+",
+        edition: "JAVA",
+        fileName: "dynamic-lighting.jar",
+        downloadUrl: "https://example.com/dynamic-lighting.jar"
+      }
+    ];
 
     let allMods = [];
     let currentEdition = "ALL";
@@ -284,16 +306,13 @@
     const modsContainer = document.getElementById("modsContainer");
     const searchInput = document.getElementById("searchInput");
     const countBadge = document.getElementById("countBadge");
+    const sourceNotice = document.getElementById("sourceNotice");
     const filterButtons = document.querySelectorAll(".filter-btn");
 
     function buildProxyUrl(fileUrl, fileName) {
-      if (!WORKER_DOWNLOAD_BASE || WORKER_DOWNLOAD_BASE.includes("YOUR_")) {
-        return fileUrl;
-      }
+      if (!WORKER_DOWNLOAD_BASE) return fileUrl;
       const sep = WORKER_DOWNLOAD_BASE.includes("?") ? "&" : "?";
-      const encodedUrl = encodeURIComponent(fileUrl);
-      const encodedName = encodeURIComponent(fileName || "tforge-file");
-      return `${WORKER_DOWNLOAD_BASE}${sep}url=${encodedUrl}&name=${encodedName}`;
+      return `${WORKER_DOWNLOAD_BASE}${sep}url=${encodeURIComponent(fileUrl)}&name=${encodeURIComponent(fileName)}`;
     }
 
     function sanitizeFileName(name, fallbackExt = ".mcaddon") {
@@ -317,10 +336,8 @@
       const filtered = allMods.filter((mod) => {
         const ed = String(mod.edition || "ALL").toUpperCase();
         const matchesEdition = currentEdition === "ALL" || ed.includes(currentEdition);
-
         const hay = `${mod.title || ""} ${mod.description || ""} ${mod.version || ""} ${mod.edition || ""}`.toLowerCase();
         const matchesSearch = !q || hay.includes(q);
-
         return matchesEdition && matchesSearch;
       });
 
@@ -377,18 +394,20 @@
     async function loadCatalog() {
       try {
         const res = await fetch(`${CATALOG_URL}?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) {
-          throw new Error(`تعذر تحميل mods.json (${res.status})`);
-        }
+        if (!res.ok) throw new Error("mods.json not found");
         const data = await res.json();
-        allMods = Array.isArray(data) ? data : (data.mods || data.items || []);
+        const list = Array.isArray(data) ? data : (data.mods || data.items || []);
+        if (list.length) {
+          allMods = list;
+          sourceNotice.textContent = "المصدر: mods.json";
+          renderMods();
+          return;
+        }
+        throw new Error("Empty mods list");
+      } catch {
+        allMods = FALLBACK_MODS;
+        sourceNotice.textContent = "يتم عرض قائمة تجريبية مؤقتة لعدم العثور على mods.json بعد.";
         renderMods();
-      } catch (err) {
-        modsContainer.innerHTML = `
-          <div class="status error">
-            حدث خطأ أثناء تحميل الكتالوج: ${err.message || "خطأ غير معروف"}
-          </div>
-        `;
       }
     }
 
