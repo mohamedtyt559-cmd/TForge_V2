@@ -2198,5 +2198,16 @@
     "fileName": "",
     "fileSize": 0,
     "icon": "https://cdn.modrinth.com/data/lWDHr9jE/d8b3413f797479dcc0d8764756613e449a358a2e_96.webp"
+  },
+  {
+    "id": "mr_j_p8RJPJIC",
+    "title": "Ixeris",
+    "tag": "Java Mod",
+    "desc": "Buffered raw input and threaded event polling",
+    "source": "T FORGE",
+    "url": "https://modrinth.com/mod/ixeris",
+    "fileName": "",
+    "fileSize": 0,
+    "icon": "https://cdn.modrinth.com/data/p8RJPJIC/4ca312df105cb246a91f5b782bfd863930d8888f_96.webp"
   }
 ]
